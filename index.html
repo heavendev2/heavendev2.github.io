@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>هدیه‌ی عروسی شما</title>
+
+    <!-- Persian Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700&family=Estedad:wght@300;400;600;700&display=swap"
+      rel="stylesheet" />
+
+    <style>
+      :root {
+        --bg: #fffaf4;
+        --bg2: #fff1f6;
+        --card: rgba(255, 255, 255, 0.78);
+        --border: rgba(188, 155, 108, 0.25);
+        --text: #1a1a1a;
+        --muted: rgba(0, 0, 0, 0.62);
+        --gold: #c79a3b;
+        --rose: #d86b8a;
+        --mint: #4da79a;
+        --shadow: 0 16px 50px rgba(0, 0, 0, 0.1);
+        --shadow2: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --ring: rgba(199, 154, 59, 0.2);
+        --shine: rgba(255, 255, 255, 0.55);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        color: var(--text);
+        font-family: "Estedad", "Vazirmatn", system-ui, -apple-system, Segoe UI,
+          Roboto;
+        background: radial-gradient(
+            1200px 700px at 15% 10%,
+            rgba(199, 154, 59, 0.16),
+            transparent 55%
+          ),
+          radial-gradient(
+            900px 600px at 85% 0%,
+            rgba(216, 107, 138, 0.16),
+            transparent 62%
+          ),
+          radial-gradient(
+            1000px 750px at 50% 95%,
+            rgba(77, 167, 154, 0.12),
+            transparent 60%
+          ),
+          linear-gradient(180deg, var(--bg), var(--bg2));
+        overflow-x: hidden;
+      }
+
+      /* ===== Decorative Elements ===== */
+      .lanterns {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .light {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.9),
+          rgba(255, 255, 255, 0)
+        );
+        box-shadow: 0 0 18px rgba(255, 255, 255, 0.75);
+        opacity: 0.75;
+        animation: twinkle 2.6s ease-in-out infinite;
+      }
+      @keyframes twinkle {
+        0%,
+        100% {
+          transform: scale(0.85);
+          opacity: 0.55;
+        }
+        50% {
+          transform: scale(1.15);
+          opacity: 1;
+        }
+      }
+
+      .flowers {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        opacity: 0.75;
+      }
+      .petal {
+        position: absolute;
+        width: 22px;
+        height: 14px;
+        border-radius: 60% 60% 60% 60%;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 182, 199, 0.85),
+          rgba(255, 182, 199, 0.3)
+        );
+        filter: blur(0.1px);
+        transform: rotate(20deg);
+        animation: fall 9s linear infinite;
+        box-shadow: 0 10px 22px rgba(216, 107, 138, 0.1);
+      }
+      .petal:nth-child(2n) {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 225, 176, 0.9),
+          rgba(255, 225, 176, 0.28)
+        );
+      }
+      @keyframes fall {
+        0% {
+          transform: translateY(-30px) translateX(0) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.9;
+        }
+        100% {
+          transform: translateY(110vh) translateX(120px) rotate(220deg);
+          opacity: 0;
+        }
+      }
+
+      /* Confetti Canvas */
+      canvas#confetti {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* ===== Layout ===== */
+      .wrap {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 26px 16px 70px;
+        position: relative;
+        z-index: 3;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.55);
+        border: 1px solid rgba(199, 154, 59, 0.25);
+        backdrop-filter: blur(10px);
+        box-shadow: var(--shadow2);
+        font-size: 13px;
+        color: rgba(0, 0, 0, 0.65);
+        animation: pop 0.6s ease both;
+      }
+      @keyframes pop {
+        from {
+          transform: translateY(-6px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .badge b {
+        color: var(--gold);
+        font-weight: 800;
+      }
+
+      .card {
+        border-radius: 30px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.85),
+          rgba(255, 255, 255, 0.7)
+        );
+        border: 1px solid rgba(199, 154, 59, 0.22);
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+        animation: rise 0.8s ease both;
+      }
+      @keyframes rise {
+        from {
+          transform: translateY(12px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      /* Card shimmer */
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: -80px;
+        background: linear-gradient(
+          110deg,
+          transparent 35%,
+          rgba(255, 255, 255, 0.35),
+          transparent 65%
+        );
+        transform: translateX(-50%);
+        animation: shimmer 4.5s ease-in-out infinite;
+        pointer-events: none;
+        opacity: 0.7;
+      }
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-55%) rotate(3deg);
+        }
+        50% {
+          transform: translateX(45%) rotate(3deg);
+        }
+        100% {
+          transform: translateX(-55%) rotate(3deg);
+        }
+      }
+
+      .content {
+        padding: 28px 22px 24px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .hero {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 26px;
+        line-height: 1.55;
+        letter-spacing: -0.2px;
+      }
+
+      .sub {
+        margin: 10px 0 0;
+        color: var(--muted);
+        line-height: 1.9;
+        font-size: 14px;
+        max-width: 70ch;
+      }
+
+      .seal {
+        width: 66px;
+        height: 66px;
+        border-radius: 22px;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(
+          circle at 30% 30%,
+          rgba(255, 255, 255, 0.9),
+          rgba(199, 154, 59, 0.1)
+        );
+        border: 1px solid rgba(199, 154, 59, 0.35);
+        box-shadow: 0 14px 26px rgba(0, 0, 0, 0.08);
+        animation: float 3s ease-in-out infinite;
+        flex: 0 0 auto;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+
+      .divider {
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(199, 154, 59, 0.35),
+          transparent
+        );
+        margin: 18px 0 16px;
+      }
+
+      label {
+        display: block;
+        margin: 12px 0 8px;
+        font-size: 13px;
+        color: rgba(0, 0, 0, 0.74);
+      }
+
+      .input {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.65);
+        border: 1px solid rgba(199, 154, 59, 0.25);
+        transition: 0.18s ease;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
+      }
+      .input:focus-within {
+        border-color: rgba(199, 154, 59, 0.55);
+        box-shadow: 0 0 0 4px rgba(199, 154, 59, 0.15);
+      }
+
+      input {
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: var(--text);
+        font-size: 15px;
+        font-family: "Vazirmatn", "Estedad";
+      }
+
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+
+      button {
+        appearance: none;
+        border: 1px solid rgba(199, 154, 59, 0.24);
+        background: rgba(255, 255, 255, 0.65);
+        color: var(--text);
+        padding: 12px 14px;
+        border-radius: 18px;
+        font-size: 14px;
+        font-family: "Estedad", "Vazirmatn";
+        cursor: pointer;
+        transition: 0.18s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.05);
+      }
+      button:hover {
+        transform: translateY(-1px);
+        background: rgba(255, 255, 255, 0.78);
+      }
+      button:active {
+        transform: translateY(0);
+      }
+
+      .primary {
+        border-color: rgba(199, 154, 59, 0.45);
+        background: linear-gradient(
+          180deg,
+          rgba(255, 233, 180, 0.88),
+          rgba(255, 233, 180, 0.62)
+        );
+      }
+      .primary:hover {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 233, 180, 0.95),
+          rgba(255, 233, 180, 0.72)
+        );
+      }
+
+      .status {
+        margin-top: 12px;
+        font-size: 13px;
+        color: rgba(0, 0, 0, 0.64);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 22px;
+      }
+      .status.ok {
+        color: rgba(31, 125, 92, 0.95);
+      }
+      .status.err {
+        color: rgba(188, 38, 80, 0.95);
+      }
+      .status.warn {
+        color: rgba(150, 98, 15, 0.95);
+      }
+
+      .out {
+        margin-top: 16px;
+        padding: 16px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px dashed rgba(199, 154, 59, 0.35);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.06);
+        animation: fadeIn 0.45s ease both;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono";
+        direction: ltr;
+        word-break: break-all;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: rgba(0, 0, 0, 0.04);
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        color: rgba(0, 0, 0, 0.86);
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .hint {
+        margin-top: 8px;
+        font-size: 12px;
+        color: rgba(0, 0, 0, 0.55);
+        line-height: 1.85;
+      }
+
+      .pill {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        padding: 9px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(199, 154, 59, 0.22);
+        background: rgba(255, 255, 255, 0.55);
+        color: rgba(0, 0, 0, 0.62);
+        font-size: 12px;
+        margin-top: 14px;
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.04);
+      }
+
+      .footer {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 12px;
+        color: rgba(0, 0, 0, 0.52);
+        line-height: 1.9;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Confetti -->
+    <canvas id="confetti"></canvas>
+
+    <!-- Decorative lights -->
+    <div class="lanterns" aria-hidden="true" id="lanterns"></div>
+
+    <!-- Falling petals -->
+    <div class="flowers" aria-hidden="true" id="flowers"></div>
+
+    <div class="wrap">
+      <div class="topbar">
+        <div class="badge">
+          <span data-lucide="flower-2"></span>
+          <span>به عشقِ <b>عروس و داماد عزیز</b> — مبارک‌تون باشه!</span>
+        </div>
+
+        <div class="badge">
+          <span data-lucide="sparkles"></span>
+          <span style="font-size: 12px"
+            >یه کادوی کوچولو… با کلی آرزوی قشنگ ✨</span
+          >
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="content">
+          <div class="hero">
+            <div>
+              <h1>به به! خوش اومدین 😍🤩</h1>
+              <p class="sub">
+                هدیه ناقابله ولی خواستیم خاص و خاطره ساز باشه😅 فقط رمز
+                مخصوص‌تون - تاریخ عروسی‌تون :) - رو وارد کنین تا کیف پول باز بشه
+                و بتونین کلید خصوصی رو کپی کنین. 🤍
+              </p>
+            </div>
+
+            <div class="seal" aria-hidden="true">
+              <span data-lucide="party-popper"></span>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <label for="pwd">رمز مخصوص عروس و داماد :)</label>
+          <div class="input">
+            <span data-lucide="key-round"></span>
+            <input
+              id="pwd"
+              type="password"
+              placeholder="رمز رو اینجا وارد کنین…"
+              autocomplete="current-password" />
+          </div>
+
+          <div class="row">
+            <button class="primary" id="unlockBtn">
+              <span data-lucide="unlock"></span>
+              <span>باز کردن هدیه</span>
+            </button>
+
+            <button id="clearBtn">
+              <span data-lucide="trash-2"></span>
+              <span>پاک کردن</span>
+            </button>
+          </div>
+
+          <div id="status" class="status"></div>
+
+          <div id="result" class="out hidden">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 10px;
+              ">
+              <span data-lucide="check-circle-2"></span>
+              <strong style="color: rgba(31, 125, 92, 0.95)"
+                >هدیه باز شد! مبارک‌تون باشه 💛</strong
+              >
+            </div>
+
+            <div class="hint">آدرس کیف پول شما:</div>
+            <div class="mono" id="addr"></div>
+
+            <div class="hint" style="margin-top: 12px">
+              کلید خصوصی (برای Import داخل MetaMask یا هر کیف پول دیگه):
+            </div>
+            <div class="mono" id="pk" style="margin-top: 6px"></div>
+
+            <div class="row" style="margin-top: 14px">
+              <button id="copyBtn">
+                <span data-lucide="copy"></span>
+                <span>کپی کلید خصوصی</span>
+              </button>
+
+              <button id="hideBtn">
+                <span data-lucide="eye-off"></span>
+                <span>مخفی کن</span>
+              </button>
+            </div>
+
+            <p class="hint" style="margin-top: 12px">
+              پیشنهاد دوستانه: بعد از Import، این صفحه رو ببندین و کلید خصوصی رو
+              جایی ذخیره نکنین 🤍
+            </p>
+          </div>
+
+          <div class="footer">
+            با آرزوی عشق، آرامش و خوشبختیِ همیشگی٬ از طرف احسان و مائده 🌷
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ethers.js (no integrity) -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+
+    <!-- Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+      // ✅ Keystore JSON را اینجا بگذار
+      const KEYSTORE_JSON =
+        '{"version":3,"id":"77a70326-2179-4b98-9131-d950c8d60113","address":"b26a6e8af8f4743483367e5a55d6c696f1b64ec6","crypto":{"ciphertext":"5195d51e2625e4711b12a8bf666c19c7ed44c06bebcfbe3b03fad003fd54185a","cipherparams":{"iv":"86b60275a49fa399d957350105c0dec4"},"cipher":"aes-128-ctr","kdf":"scrypt","kdfparams":{"dklen":32,"salt":"b1a66766719e2dc90c21a40512ede3bae8e4dc6fc8f636228f74ea073be3bcf1","n":131072,"r":8,"p":1},"mac":"aae680817f828126dbf973a1b914bb8a30ab96b8ae1a008fc177f9b83c3bc22a"}}';
+
+      // ===== UI =====
+      const $ = (id) => document.getElementById(id);
+      const statusEl = $("status");
+      const resultEl = $("result");
+      const addrEl = $("addr");
+      const pkEl = $("pk");
+
+      function setStatus(msg, type, icon) {
+        statusEl.className = "status " + (type || "");
+        statusEl.innerHTML =
+          (icon ? `<span data-lucide="${icon}"></span>` : "") +
+          `<span>${msg || ""}</span>`;
+        lucide.createIcons();
+      }
+
+      function clearAll() {
+        $("pwd").value = "";
+        addrEl.textContent = "";
+        pkEl.textContent = "";
+        resultEl.classList.add("hidden");
+        setStatus("", "");
+      }
+
+      // ===== Unlock =====
+      async function unlock() {
+        try {
+          const pwd = $("pwd").value;
+
+          if (!pwd || pwd.trim().length < 1) {
+            setStatus(
+              "قشنگا! لطفاً رمزتون رو وارد کنین.",
+              "err",
+              "alert-triangle"
+            );
+            return;
+          }
+
+          if (
+            !KEYSTORE_JSON ||
+            KEYSTORE_JSON.includes("PASTE_KEYSTORE_JSON_HERE")
+          ) {
+            setStatus(
+              "Keystore داخل فایل قرار نگرفته. لطفاً جایگزینش کنین.",
+              "err",
+              "x-circle"
+            );
+            return;
+          }
+
+          if (typeof ethers === "undefined" || !ethers.Wallet) {
+            setStatus(
+              "کتابخانه لازم لود نشده. اینترنت رو چک کنین یا نسخه آفلاین رو باز کنین.",
+              "err",
+              "wifi-off"
+            );
+            return;
+          }
+
+          // Validate JSON
+          try {
+            const parsed = JSON.parse(KEYSTORE_JSON);
+            if (!parsed.crypto && !parsed.Crypto)
+              throw new Error("Invalid keystore structure");
+          } catch (e) {
+            setStatus(
+              "Keystore معتبر نیست یا درست کپی نشده.",
+              "err",
+              "x-circle"
+            );
+            return;
+          }
+
+          setStatus(
+            "یه لحظه… چراغونی روشنه! داریم هدیه رو باز می‌کنیم ✨",
+            "warn",
+            "loader-2"
+          );
+
+          const wallet = await ethers.Wallet.fromEncryptedJson(
+            KEYSTORE_JSON,
+            pwd
+          );
+
+          addrEl.textContent = wallet.address;
+          pkEl.textContent = wallet.privateKey;
+
+          resultEl.classList.remove("hidden");
+          setStatus("رمز درست بود! مبارک‌تون باشه 😍", "ok", "sparkles");
+
+          // 🎉 Confetti celebrate!
+          burstConfetti();
+        } catch (e) {
+          setStatus(
+            "رمز اشتباهه یا این keystore با این رمز باز نمی‌شه.",
+            "err",
+            "lock"
+          );
+          resultEl.classList.add("hidden");
+        }
+      }
+
+      async function copyPK() {
+        const pk = pkEl.textContent;
+        if (!pk) return;
+        try {
+          await navigator.clipboard.writeText(pk);
+          setStatus("کپی شد! با عشق استفاده کنین 💛", "ok", "copy-check");
+        } catch (e) {
+          const range = document.createRange();
+          range.selectNode(pkEl);
+          window.getSelection().removeAllRanges();
+          window.getSelection().addRange(range);
+          document.execCommand("copy");
+          window.getSelection().removeAllRanges();
+          setStatus("کپی شد! با عشق استفاده کنین 💛", "ok", "copy-check");
+        }
+      }
+
+      function hidePK() {
+        resultEl.classList.add("hidden");
+        addrEl.textContent = "";
+        pkEl.textContent = "";
+        setStatus(
+          "مخفی شد. اگر دوباره خواستین، دوباره رمز رو وارد کنین.",
+          "warn",
+          "eye-off"
+        );
+      }
+
+      $("unlockBtn").addEventListener("click", unlock);
+      $("pwd").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") unlock();
+      });
+      $("copyBtn").addEventListener("click", copyPK);
+      $("hideBtn").addEventListener("click", hidePK);
+      $("clearBtn").addEventListener("click", clearAll);
+
+      lucide.createIcons();
+
+      // ===== Decorative lights =====
+      (function makeLights() {
+        const box = document.getElementById("lanterns");
+        const count = 22;
+        for (let i = 0; i < count; i++) {
+          const d = document.createElement("div");
+          d.className = "light";
+          d.style.left = Math.random() * 100 + "%";
+          d.style.top = Math.random() * 45 + "%";
+          d.style.animationDelay = Math.random() * 2.6 + "s";
+          d.style.opacity = 0.45 + Math.random() * 0.45;
+          d.style.transform = `scale(${0.8 + Math.random() * 1.2})`;
+          box.appendChild(d);
+        }
+      })();
+
+      // ===== Falling petals =====
+      (function makePetals() {
+        const box = document.getElementById("flowers");
+        const count = 18;
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement("div");
+          p.className = "petal";
+          p.style.left = Math.random() * 100 + "%";
+          p.style.animationDelay = Math.random() * 7 + "s";
+          p.style.animationDuration = 7 + Math.random() * 6 + "s";
+          p.style.transform = `rotate(${Math.random() * 180}deg)`;
+          p.style.opacity = 0.35 + Math.random() * 0.55;
+          box.appendChild(p);
+        }
+      })();
+
+      // ===== Confetti (simple canvas) =====
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      let W,
+        H,
+        confetti = [];
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function rand(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+      function makeConfettiBurst() {
+        const colors = ["#c79a3b", "#d86b8a", "#4da79a", "#ffffff", "#ffe9b4"];
+        for (let i = 0; i < 140; i++) {
+          confetti.push({
+            x: W / 2 + rand(-40, 40),
+            y: H / 2 - 120 + rand(-20, 20),
+            vx: rand(-6, 6),
+            vy: rand(-10, -2),
+            g: rand(0.12, 0.22),
+            r: rand(4, 9),
+            rot: rand(0, Math.PI * 2),
+            vr: rand(-0.2, 0.2),
+            col: colors[Math.floor(Math.random() * colors.length)],
+            life: rand(70, 120),
+          });
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        confetti = confetti.filter((c) => c.life > 0);
+        for (const c of confetti) {
+          c.x += c.vx;
+          c.y += c.vy;
+          c.vy += c.g;
+          c.rot += c.vr;
+          c.life -= 1;
+
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.fillStyle = c.col;
+          ctx.globalAlpha = Math.min(1, c.life / 60);
+          ctx.fillRect(-c.r, -c.r / 2, c.r * 2, c.r);
+          ctx.restore();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+
+      function burstConfetti() {
+        makeConfettiBurst();
+      }
+    </script>
+  </body>
+</html>
